@@ -19,6 +19,7 @@ codesign --force --sign - $app
 case $1 in
 install)
   osascript -e 'quit app id "app.rullino.mac"' 2>/dev/null || true
+  for _ in {1..20}; do pgrep -qf /Applications/Rullino.app || break; sleep 0.5; done
   rm -rf /Applications/Rullino.app
   ditto $app /Applications/Rullino.app
   open /Applications/Rullino.app ;;

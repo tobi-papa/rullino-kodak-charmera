@@ -28,7 +28,8 @@ final class Store {
     private(set) var isScanning = false
     private(set) var progress: (done: Int, total: Int)?
     private(set) var albums: [PhotosLibrary.Album] = []
-    var filter = Filter.all
+    /// What gets hidden is also deselected, so nothing unseen is imported.
+    var filter = Filter.all { didSet { selection.formIntersection(visible.map(\.id)) } }
     var selection: Set<String> = []
     var message: String?
     private(set) var hasClockOffset = false

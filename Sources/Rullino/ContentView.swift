@@ -76,9 +76,9 @@ struct ContentView: View {
                 ForEach(days, id: \.day) { group in
                     Section {
                         ForEach(group.shots) { shot in
-                            Cell(shot: shot, selected: store.selection.contains(shot.id), toggle: { toggle(shot) })
-                                .onTapGesture(count: 2) { opened = shot.id }
-                                .simultaneousGesture(TapGesture().onEnded { select(shot) })
+                            Cell(shot: shot, selected: store.selection.contains(shot.id))
+                                .onTapGesture { click(shot) }
+                                .accessibilityAction { toggle(shot) }
                                 .contextMenu { menu(shot) }
                         }
                     } header: {
@@ -87,7 +87,10 @@ struct ContentView: View {
                                 .font(.title3.weight(.semibold))
                             Text("\(group.shots.count)").foregroundStyle(.secondary).monospacedDigit()
                             Spacer()
-                            Button("Seleziona giorno") { store.selection.formUnion(group.shots.map(\.id)) }
+                            let ids = Set(group.shots.map(\.id)), all = ids.isSubset(of: store.selection)
+                            Button(all ? "Deseleziona giorno" : "Seleziona giorno") {
+                                if all { store.selection.subtract(ids) } else { store.selection.formUnion(ids) }
+                            }
                                 .buttonStyle(.plain).foregroundStyle(Color.amber)
                         }
                         .padding(.top, 14)
@@ -99,7 +102,8 @@ struct ContentView: View {
         .focusable().focusEffectDisabled().focused($focused)
         .onAppear { focused = true }
         .onKeyPress(.space) {
-            guard opened == nil, let id = ordered.first(where: { store.selection.contains($0.id) })?.id else { return .ignored }
+            guard opened == nil, let id = store.selection.contains(anchor ?? "") ? anchor
+                : ordered.first(where: { store.selection.contains($0.id) })?.id else { return .ignored }
             opened = id; return .handled
         }
         .onKeyPress(.escape) { store.selection = []; return .handled }
@@ -147,16 +151,21 @@ struct ContentView: View {
         store.selection.formSymmetricDifference([shot.id]); anchor = shot.id
     }
 
-    private func select(_ shot: Shot) {
+    /// Each click adds or removes one shot, shift-click adds a range.
+    /// A single handler, so that one click can never do two things.
+    private func click(_ shot: Shot) {
         focused = true
-        let flags = NSEvent.modifierFlags
-        if flags.contains(.command) {
-            toggle(shot)
-        } else if flags.contains(.shift), let from = ordered.firstIndex(where: { $0.id == anchor }),
+        // Read from the click itself: by now the key may already be up.
+        let event = NSApp.currentEvent
+        let shift = event?.modifierFlags.contains(.shift) ?? false
+        if event?.type == .leftMouseUp, event?.clickCount == 2, !shift {
+            toggle(shot) // undoes the first click of the pair
+            opened = shot.id
+        } else if shift, let from = ordered.firstIndex(where: { $0.id == anchor }),
                   let to = ordered.firstIndex(where: { $0.id == shot.id }) {
             store.selection.formUnion(ordered[min(from, to)...max(from, to)].map(\.id))
         } else {
-            store.selection = [shot.id]; anchor = shot.id
+            toggle(shot)
         }
     }
 
@@ -174,7 +183,6 @@ struct ContentView: View {
 private struct Cell: View {
     let shot: Shot
     let selected: Bool
-    let toggle: () -> Void
     @State private var hovering = false
 
     var body: some View {
@@ -185,12 +193,9 @@ private struct Cell: View {
                 .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(selected ? Color.amber : .clear, lineWidth: 3) }
                 .overlay(alignment: .topLeading) {
                     if selected || hovering {
-                        Button(action: toggle) {
-                            Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                                .font(.title2).foregroundStyle(selected ? Color.black : .white, Color.amber).shadow(radius: 3)
-                        }
-                        .buttonStyle(.plain).padding(8)
-                        .accessibilityLabel(selected ? "Deseleziona" : "Seleziona")
+                        Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                            .font(.title2).foregroundStyle(selected ? Color.black : .white, Color.amber).shadow(radius: 3)
+                            .padding(8).accessibilityHidden(true)
                     }
                 }
                 .overlay(alignment: .bottomTrailing) {
@@ -213,7 +218,7 @@ private struct Cell: View {
         .onHover { hovering = $0 }
         .draggable(shot.url)
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }
 
@@ -259,6 +264,7 @@ private struct ImportBar: View {
                 Button("Interrompi") { store.cancelImport() }
             } else if store.camera != nil {
                 let count = store.toImport.count
+                if !store.selection.isEmpty { Button("Deseleziona tutto") { store.selection = [] } }
                 Button { store.startImport() } label: {
                     Text(title(count)).fontWeight(.semibold).padding(.horizontal, 6)
                 }

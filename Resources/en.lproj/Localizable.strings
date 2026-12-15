@@ -43,8 +43,6 @@
 "Condividi…" = "Share…";
 "Aggiungi all'album di Foto" = "Add to Photos Album";
 "%lld di %lld" = "%lld of %lld";
-"Deseleziona" = "Deselect";
-"Seleziona" = "Select";
 "Anche in Foto" = "Also in Photos";
 "Nuova" = "New";
 "Solo sul Mac" = "Only on this Mac";
@@ -89,3 +87,5 @@
 "Rullino non ha accesso a Foto. Puoi darlo in Impostazioni di Sistema › Privacy e sicurezza › Foto." = "Rullino can't access Photos. You can allow it in System Settings › Privacy & Security › Photos.";
 "Non riesco a creare l'album in Foto." = "Couldn't create the album in Photos.";
 "Senza nome" = "Untitled";
+"Deseleziona giorno" = "Deselect day";
+"Deseleziona tutto" = "Deselect All";
