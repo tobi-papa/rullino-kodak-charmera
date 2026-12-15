@@ -1,0 +1,57 @@
+# Rullino
+
+A Mac app that shows, sorts and imports the photos and videos of the Kodak Charmera.
+
+**[Download Rullino for Mac](https://github.com/tobi-papa/rullino/releases/latest/download/Rullino.dmg)** · macOS 14 or later, Apple silicon and Intel · [Italiano](#italiano)
+
+## Install
+
+1. Open `Rullino.dmg` and drag Rullino to Applications.
+2. Open Rullino. macOS will say it can't verify the app, because it isn't notarized by Apple (that needs a paid developer account). Close the message.
+3. Go to **System Settings › Privacy & Security**, scroll down and click **Open Anyway**. You only do this once per version.
+
+If you'd rather not trust a download, [build it yourself](#build).
+
+## What it does
+
+- Opens when you plug in the Charmera.
+- Shows every shot by day, marking what is new and what you already have.
+- Imports only the new ones, to a folder you choose and, if you like, to an album in Photos, so iCloud brings them to your iPhone.
+- Writes the date inside each photo, and converts videos from AVI to MP4.
+- Fixes all the dates at once if the camera's clock was wrong.
+- Makes film-style contact sheets.
+
+Files on the camera are only ever read. Nothing leaves your Mac, apart from what your own iCloud Photos syncs.
+
+## Why the order gets scrambled
+
+- Some Charmeras write dates in a broken format. Others write none, so the only date is the file's own, which is easily lost when copying.
+- Videos hold about 20 real frames per second and reach 30 by repeating some in the file's index only. Converters that ignore the index produce sped-up video.
+
+## Build
+
+Needs Xcode.
+
+    ./build.sh install    # build, copy to Applications, open
+    ./build.sh dmg        # build dist/Rullino.dmg
+    swift test
+
+`Sources/RullinoCore` reads, repairs, converts and imports, with no Mac-only code. `Sources/Rullino` is the app.
+
+To uninstall, turn off "Open Rullino when I connect the Charmera" in Settings, then delete the app.
+
+## Italiano
+
+Rullino mostra, ordina e importa foto e video della Kodak Charmera. L'app è in italiano e in inglese.
+
+1. [Scarica Rullino](https://github.com/tobi-papa/rullino/releases/latest/download/Rullino.dmg), apri il file e trascina Rullino in Applicazioni.
+2. Apri Rullino. macOS dirà che non può verificare l'app, perché non è autenticata da Apple (serve un account sviluppatore a pagamento). Chiudi il messaggio.
+3. Vai in **Impostazioni di Sistema › Privacy e sicurezza**, scorri in basso e premi **Apri comunque**. Serve una sola volta per versione.
+
+I file sulla Charmera vengono solo letti.
+
+## Credits
+
+Inspired by [kodak-charmera-exif-fixer](https://github.com/RAIT-09/kodak-charmera-exif-fixer) by RAIT-09, which documented the broken dates. Rullino shares no code with it.
+
+This is an unofficial project, not affiliated with Kodak or the maker of the Charmera. [MIT license](LICENSE).
