@@ -31,6 +31,9 @@ struct RullinoApp: App {
                 Button("Importa") { store.startImport() }
                     .keyboardShortcut("i").disabled(store.toImport.isEmpty || store.isImporting)
                 Button("Aggiorna") { store.refresh() }.keyboardShortcut("r")
+                Divider()
+                DeleteButtons(targets: store.selected)
+                Divider()
                 Button("Espelli Charmera") { store.eject() }
                     .keyboardShortcut("e").disabled(store.camera == nil || store.isImporting)
             }

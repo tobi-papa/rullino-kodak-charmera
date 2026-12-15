@@ -37,6 +37,19 @@ public struct MediaFile: Sendable {
     }
 }
 
+public enum CameraCard {
+    /// The card changed since it was read, so the file may be another shot.
+    public struct Changed: Error {}
+
+    /// Permanently deletes one shot, but only if the file is still that shot.
+    public static func delete(_ url: URL, key: String) throws {
+        guard try MediaFile(url: url).key == key else { throw Changed() }
+        try FileManager.default.removeItem(at: url)
+        // Finder may have left a companion file next to it.
+        try? FileManager.default.removeItem(at: url.deletingLastPathComponent().appending(path: "._" + url.lastPathComponent))
+    }
+}
+
 public enum MediaScanner {
     static func walk(_ root: URL) -> [URL] {
         let files = FileManager.default.enumerator(

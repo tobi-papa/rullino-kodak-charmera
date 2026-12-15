@@ -69,6 +69,17 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: imported.deletingLastPathComponent().path))
     }
 
+    func testCardDeletesOnlyTheExpectedShot() throws {
+        let one = dir.appending(path: "PICT0001.jpg"), two = dir.appending(path: "PICT0002.jpg")
+        try jpeg(shade: 0.1).write(to: one)
+        try jpeg(shade: 0.9).write(to: two)
+        let key = try MediaFile(url: one).key
+        XCTAssertThrowsError(try CameraCard.delete(two, key: key))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: two.path))
+        try CameraCard.delete(one, key: key)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: one.path))
+    }
+
     func testGarbageIsHandled() {
         XCTAssertNil(CharmeraEXIF.parseDate("0000:00:00:00:00:00"))
         XCTAssertThrowsError(try CharmeraEXIF.repaired(Data([1, 2, 3, 4, 5]), date: .now))

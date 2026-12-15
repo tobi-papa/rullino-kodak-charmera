@@ -20,8 +20,9 @@ If you'd rather not trust a download, [build it yourself](#build).
 - Writes the date inside each photo, and converts videos from AVI to MP4.
 - Fixes all the dates at once if the camera's clock was wrong.
 - Makes film-style contact sheets.
+- Deletes shots from the camera or from your Mac, or frees up the camera by removing what is already imported.
 
-Files on the camera are only ever read. Nothing leaves your Mac, apart from what your own iCloud Photos syncs.
+Importing never changes the camera. Only deleting does: it always asks first, and warns you about shots that aren't on your Mac yet. Deleting from the camera is permanent; on the Mac, files go to the Trash. Nothing leaves your Mac, apart from what your own iCloud Photos syncs.
 
 ## Why the order gets scrambled
 
@@ -48,7 +49,7 @@ Rullino mostra, ordina e importa foto e video della Kodak Charmera. L'app è in 
 2. Apri Rullino. macOS dirà che non può verificare l'app, perché non è autenticata da Apple (serve un account sviluppatore a pagamento). Chiudi il messaggio.
 3. Vai in **Impostazioni di Sistema › Privacy e sicurezza**, scorri in basso e premi **Apri comunque**. Serve una sola volta per versione.
 
-I file sulla Charmera vengono solo letti.
+L'importazione non modifica la Charmera. Puoi eliminare gli scatti dalla camera (definitivo) o dal Mac (vanno nel Cestino): l'app chiede sempre conferma e avvisa se qualcosa non è ancora salvato.
 
 ## Credits
 

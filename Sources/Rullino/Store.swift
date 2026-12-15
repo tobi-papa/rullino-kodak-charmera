@@ -17,6 +17,16 @@ struct Shot: Identifiable, Equatable {
     var url: URL { local ?? camera! }
 }
 
+/// A deletion waiting for the user's confirmation.
+struct Deletion: Identifiable {
+    enum Place { case camera, mac }
+    let id = UUID()
+    let place: Place
+    let shots: [Shot]
+    /// Shots with no copy that can be seen right now on the other side.
+    let onlyHere: [Shot]
+}
+
 enum Filter: CaseIterable { case all, new, local }
 
 @MainActor @Observable
@@ -32,6 +42,7 @@ final class Store {
     var filter = Filter.all { didSet { selection.formIntersection(visible.map(\.id)) } }
     var selection: Set<String> = []
     var message: String?
+    var deletion: Deletion?
     private(set) var hasClockOffset = false
 
     var root: URL { didSet { defaults.set(root.path, forKey: "root"); refresh() } }
@@ -111,13 +122,14 @@ final class Store {
 
     private nonisolated static func scan(root: URL, records: [String: Catalog.Record], dates: [String: Date],
                                          offset: TimeInterval) -> ScanResult {
-        let camera = MediaScanner.findCamera()
+        // "-camera <folder>" stands in for the real thing when testing.
+        let camera = UserDefaults.standard.string(forKey: "camera").map { URL(fileURLWithPath: $0) } ?? MediaScanner.findCamera()
         let onCamera = camera.map(MediaScanner.camera) ?? []
         let (loose, byName) = MediaScanner.library(root, knownPaths: Set(records.values.map(\.path)),
                                                      cameraSizes: Set(onCamera.map(\.size)))
 
         var byKey: [String: Shot] = [:], moved: [String: String] = [:]
-        for (key, record) in records {
+        for (key, record) in records where !record.path.isEmpty {
             var url = URL(fileURLWithPath: record.path)
             if !FileManager.default.fileExists(atPath: url.path) {
                 if let found = byName[url.lastPathComponent] {
@@ -182,6 +194,12 @@ final class Store {
                     var record = catalog.records[shot.key]
                         ?? .init(path: url.path, root: root.path, kind: shot.kind, date: shot.date)
                     record.path = url.path
+                    if shot.isNew {
+                        record.root = root.path
+                        record.date = shot.date
+                        // The name may have belonged to a shot deleted since.
+                        for (key, other) in catalog.records where other.path == url.path { catalog.records[key]?.path = "" }
+                    }
                     catalog.records[shot.key] = record
                     update(shot.key) { $0.local = url }
                     save()
@@ -261,6 +279,67 @@ final class Store {
         else { ready = try await PhotosLibrary.createAlbum(title) }
         choose(ready)
         return ready
+    }
+
+    // MARK: Deleting
+
+    var cameraShotsAlreadySaved: [Shot] { shots.filter { $0.camera != nil && Self.isSaved($0) } }
+
+    private static func isSaved(_ shot: Shot) -> Bool {
+        guard let local = shot.local else { return false }
+        let size = try? FileManager.default.attributesOfItem(atPath: local.path)[.size] as? Int
+        return (size ?? 0) > 0
+    }
+
+    func askToDelete(_ targets: [Shot], from place: Deletion.Place) {
+        guard !isImporting else { return }
+        switch place {
+        case .camera:
+            let there = targets.filter { $0.camera != nil }
+            guard !there.isEmpty else { return }
+            deletion = Deletion(place: place, shots: there, onlyHere: there.filter { !Self.isSaved($0) })
+        case .mac:
+            let there = targets.filter(Self.isSaved)
+            guard !there.isEmpty else { return }
+            deletion = Deletion(place: place, shots: there, onlyHere: there.filter { $0.camera == nil })
+        }
+    }
+
+    /// The camera has no trash, so there it is permanent. On the Mac files go to the Trash.
+    func delete(_ targets: [Shot], from place: Deletion.Place) {
+        guard !targets.isEmpty, !isImporting else { return }
+        progress = (0, targets.count)
+        importTask = Task {
+            var failures: [String] = []
+            for (index, shot) in targets.enumerated() {
+                if Task.isCancelled { break }
+                do {
+                    switch place {
+                    case .camera:
+                        guard let url = shot.camera else { continue }
+                        try await Task.detached { try CameraCard.delete(url, key: shot.key) }.value
+                    case .mac:
+                        guard let url = shot.local else { continue }
+                        try await Task.detached { try FileManager.default.trashItem(at: url, resultingItemURL: nil) }.value
+                        // Keep the record: it knows the shot is already in Photos.
+                        catalog.records[shot.key]?.path = ""
+                        if !shot.isLoose { catalog.dates[shot.key] = shot.date }
+                        save()
+                    }
+                } catch is CameraCard.Changed {
+                    failures.append(String(localized: "\(shot.url.lastPathComponent): il file sulla Charmera è cambiato"))
+                } catch {
+                    failures.append("\(shot.url.lastPathComponent): \(error.localizedDescription)")
+                }
+                progress = (index + 1, targets.count)
+            }
+            progress = nil
+            selection = []
+            if !failures.isEmpty {
+                message = String(localized: "Scatti non eliminati: \(failures.count).") + "\n\n" + failures.prefix(5).joined(separator: "\n")
+            }
+            refresh()
+        }
     }
 
     // MARK: Other actions

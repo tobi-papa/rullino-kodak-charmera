@@ -52,6 +52,9 @@ struct ContentView: View {
                 Button("Provino", systemImage: "film") { ContactSheet.export(store.selected) }
                     .help("Crea un provino a contatto con gli scatti selezionati")
                     .disabled(store.selection.isEmpty)
+                Menu("Elimina", systemImage: "trash") { DeleteButtons(targets: store.selected) }
+                    .help("Elimina gli scatti dalla Charmera o dal Mac")
+                    .disabled(store.shots.isEmpty || store.isImporting)
                 Button("Espelli", systemImage: "eject") { store.eject() }
                     .help("Espelli la Charmera")
                     .disabled(store.camera == nil || store.isImporting)
@@ -61,7 +64,36 @@ struct ContentView: View {
         .alert("Rullino", isPresented: Binding(get: { store.message != nil }, set: { if !$0 { store.message = nil } })) {
             Button("OK") {}
         } message: { Text(store.message ?? "") }
+        .alert(deletionTitle, isPresented: Binding(get: { store.deletion != nil }, set: { if !$0 { store.deletion = nil } }),
+               presenting: store.deletion) { deletion in
+            switch deletion.place {
+            case .camera:
+                let saved = deletion.shots.filter { shot in !deletion.onlyHere.contains { $0.id == shot.id } }
+                if !deletion.onlyHere.isEmpty, !saved.isEmpty {
+                    Button("Elimina solo i \(saved.count) già scaricati", role: .destructive) { store.delete(saved, from: .camera) }
+                }
+                Button(deletion.onlyHere.isEmpty ? "Elimina dalla Charmera" : "Elimina tutto per sempre", role: .destructive) {
+                    store.delete(deletion.shots, from: .camera)
+                }
+            case .mac:
+                Button("Sposta nel Cestino", role: .destructive) { store.delete(deletion.shots, from: .mac) }
+            }
+            Button("Annulla", role: .cancel) {}
+        } message: { deletion in
+            switch (deletion.place, deletion.onlyHere.count) {
+            case (.camera, 0): Text("Le copie sul Mac restano. Dalla Charmera l'eliminazione è definitiva.")
+            case (.camera, let count): Text("Non ancora sul Mac: \(count). Se li elimini, li perdi per sempre.")
+            case (.mac, 0): Text("Puoi recuperarli dal Cestino. Le copie sulla Charmera e in Foto restano.")
+            case (.mac, let count): Text("Non più sulla Charmera: \(count). Puoi recuperarli dal Cestino finché non lo svuoti. Le copie in Foto restano.")
+            }
+        }
         .onAppear { store.loadAlbums() }
+    }
+
+    private var deletionTitle: Text {
+        guard let deletion = store.deletion else { return Text(verbatim: "") }
+        return deletion.place == .camera ? Text("Eliminare dalla Charmera? Scatti: \(deletion.shots.count)")
+            : Text("Spostare nel Cestino? Scatti: \(deletion.shots.count)")
     }
 
     private var subtitle: String {
@@ -145,6 +177,8 @@ struct ContentView: View {
         if targets.contains(where: { !$0.isNew && !$0.inPhotos }) {
             Button("Aggiungi all'album di Foto") { store.sendToPhotos(targets) }.disabled(store.isImporting)
         }
+        Divider()
+        DeleteButtons(targets: targets)
     }
 
     private func toggle(_ shot: Shot) {
@@ -177,6 +211,23 @@ struct ContentView: View {
     private func step(_ offset: Int) {
         guard let i = ordered.firstIndex(where: { $0.id == opened }), ordered.indices.contains(i + offset) else { return }
         opened = ordered[i + offset].id
+    }
+}
+
+/// Shared by the toolbar, the File menu and the context menu.
+struct DeleteButtons: View {
+    @Environment(Store.self) private var environment: Store?
+    let targets: [Shot]
+    private var store: Store { environment ?? .shared } // menus may not inherit the environment
+
+    var body: some View {
+        Button("Elimina dalla Charmera…") { store.askToDelete(targets, from: .camera) }
+            .disabled(store.isImporting || !targets.contains { $0.camera != nil })
+        Button("Sposta nel Cestino del Mac…") { store.askToDelete(targets, from: .mac) }
+            .disabled(store.isImporting || !targets.contains { !$0.isNew })
+        Divider()
+        Button("Libera spazio sulla Charmera…") { store.askToDelete(store.cameraShotsAlreadySaved, from: .camera) }
+            .disabled(store.isImporting || !store.shots.contains { $0.camera != nil && !$0.isNew })
     }
 }
 
