@@ -1,7 +1,7 @@
 #!/bin/zsh
 # ./build.sh          builds dist/Rullino.app for Apple silicon and Intel
 # ./build.sh install  also copies it to Applications and opens it
-# ./build.sh dmg      also packs dist/Rullino.dmg for distribution
+# ./build.sh dmg      also packs dist/Rullino-for-Kodak-Charmera.dmg for distribution
 set -e
 cd "${0:A:h}"
 flags=(-c release --arch arm64 --arch x86_64)
@@ -26,7 +26,7 @@ dmg)
   mkdir dist/dmg
   ditto $app dist/dmg/Rullino.app
   ln -s /Applications dist/dmg/Applications
-  hdiutil create -quiet -volname Rullino -srcfolder dist/dmg -format UDZO dist/Rullino.dmg
+  hdiutil create -quiet -volname "Rullino for Kodak Charmera" -srcfolder dist/dmg -format UDZO dist/Rullino-for-Kodak-Charmera.dmg
   rm -r dist/dmg ;;
 esac
 echo "Done: dist"

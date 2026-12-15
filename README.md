@@ -1,12 +1,12 @@
-# Rullino
+# Rullino for Kodak Charmera
 
 A Mac app that shows, sorts and imports the photos and videos of the Kodak Charmera.
 
-**[Download Rullino for Mac](https://github.com/tobi-papa/rullino/releases/latest/download/Rullino.dmg)** · macOS 14 or later, Apple silicon and Intel · [Italiano](#italiano)
+**[Download Rullino for Mac](https://github.com/tobi-papa/rullino-kodak-charmera/releases/latest/download/Rullino-for-Kodak-Charmera.dmg)** · macOS 14 or later, Apple silicon and Intel · [Italiano](#italiano)
 
 ## Install
 
-1. Open `Rullino.dmg` and drag Rullino to Applications.
+1. Open `Rullino-for-Kodak-Charmera.dmg` and drag Rullino to Applications.
 2. Open Rullino. macOS will say it can't verify the app, because it isn't notarized by Apple (that needs a paid developer account). Close the message.
 3. Go to **System Settings › Privacy & Security**, scroll down and click **Open Anyway**. You only do this once per version.
 
@@ -33,7 +33,7 @@ Files on the camera are only ever read. Nothing leaves your Mac, apart from what
 Needs Xcode.
 
     ./build.sh install    # build, copy to Applications, open
-    ./build.sh dmg        # build dist/Rullino.dmg
+    ./build.sh dmg        # build dist/Rullino-for-Kodak-Charmera.dmg
     swift test
 
 `Sources/RullinoCore` reads, repairs, converts and imports, with no Mac-only code. `Sources/Rullino` is the app.
@@ -44,7 +44,7 @@ To uninstall, turn off "Open Rullino when I connect the Charmera" in Settings, t
 
 Rullino mostra, ordina e importa foto e video della Kodak Charmera. L'app è in italiano e in inglese.
 
-1. [Scarica Rullino](https://github.com/tobi-papa/rullino/releases/latest/download/Rullino.dmg), apri il file e trascina Rullino in Applicazioni.
+1. [Scarica Rullino](https://github.com/tobi-papa/rullino-kodak-charmera/releases/latest/download/Rullino-for-Kodak-Charmera.dmg), apri il file e trascina Rullino in Applicazioni.
 2. Apri Rullino. macOS dirà che non può verificare l'app, perché non è autenticata da Apple (serve un account sviluppatore a pagamento). Chiudi il messaggio.
 3. Vai in **Impostazioni di Sistema › Privacy e sicurezza**, scorri in basso e premi **Apri comunque**. Serve una sola volta per versione.
 
