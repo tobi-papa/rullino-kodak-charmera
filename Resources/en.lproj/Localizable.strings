@@ -106,3 +106,9 @@
 "Elimina dalla Charmera…" = "Delete from Charmera…";
 "Sposta nel Cestino del Mac…" = "Move to Mac Trash…";
 "Libera spazio sulla Charmera…" = "Free Up Space on Charmera…";
+"Elimina da entrambi" = "Delete from Both";
+"Elimina tutti" = "Delete All";
+"Elimina da entrambi…" = "Delete from Both…";
+"Eliminare dalla Charmera e dal Mac? Scatti: %lld" = "Delete from the Charmera and your Mac? Shots: %lld";
+"Dalla Charmera l'eliminazione è definitiva. Le copie sul Mac vanno nel Cestino, quelle in Foto restano." = "Deleting from the Charmera is permanent. Copies on your Mac go to the Trash, copies in Photos stay.";
+"Non ancora sul Mac: %lld. Questi li perdi per sempre. Le copie sul Mac degli altri vanno nel Cestino." = "Not on your Mac yet: %lld. These are gone for good. The others' copies on your Mac go to the Trash.";

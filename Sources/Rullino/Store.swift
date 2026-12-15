@@ -19,11 +19,12 @@ struct Shot: Identifiable, Equatable {
 
 /// A deletion waiting for the user's confirmation.
 struct Deletion: Identifiable {
-    enum Place { case camera, mac }
+    enum Place { case camera, mac, both }
     let id = UUID()
     let place: Place
     let shots: [Shot]
-    /// Shots with no copy that can be seen right now on the other side.
+    /// Shots with no copy that can be seen right now on the other side
+    /// (for `both`: not on the Mac, so not recoverable from the Trash).
     let onlyHere: [Shot]
 }
 
@@ -302,6 +303,9 @@ final class Store {
             let there = targets.filter(Self.isSaved)
             guard !there.isEmpty else { return }
             deletion = Deletion(place: place, shots: there, onlyHere: there.filter { $0.camera == nil })
+        case .both:
+            guard !targets.isEmpty else { return }
+            deletion = Deletion(place: place, shots: targets, onlyHere: targets.filter { !Self.isSaved($0) })
         }
     }
 
@@ -314,12 +318,13 @@ final class Store {
             for (index, shot) in targets.enumerated() {
                 if Task.isCancelled { break }
                 do {
-                    switch place {
-                    case .camera:
-                        guard let url = shot.camera else { continue }
+                    // Don't start on a pair that can't be finished, e.g. library disk unplugged.
+                    if place == .both, shot.local != nil, !Self.isSaved(shot) { throw CocoaError(.fileNoSuchFile) }
+                    // Camera first: if that fails, the copy on the Mac stays.
+                    if place != .mac, let url = shot.camera {
                         try await Task.detached { try CameraCard.delete(url, key: shot.key) }.value
-                    case .mac:
-                        guard let url = shot.local else { continue }
+                    }
+                    if place != .camera, let url = shot.local {
                         try await Task.detached { try FileManager.default.trashItem(at: url, resultingItemURL: nil) }.value
                         // Keep the record: it knows the shot is already in Photos.
                         catalog.records[shot.key]?.path = ""

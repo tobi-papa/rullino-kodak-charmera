@@ -20,7 +20,7 @@ If you'd rather not trust a download, [build it yourself](#build).
 - Writes the date inside each photo, and converts videos from AVI to MP4.
 - Fixes all the dates at once if the camera's clock was wrong.
 - Makes film-style contact sheets.
-- Deletes shots from the camera or from your Mac, or frees up the camera by removing what is already imported.
+- Deletes shots from the camera, your Mac or both, or frees up the camera by removing what is already imported.
 
 Importing never changes the camera. Only deleting does: it always asks first, and warns you about shots that aren't on your Mac yet. Deleting from the camera is permanent; on the Mac, files go to the Trash. Nothing leaves your Mac, apart from what your own iCloud Photos syncs.
 

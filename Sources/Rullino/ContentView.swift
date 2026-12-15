@@ -75,6 +75,14 @@ struct ContentView: View {
                 Button(deletion.onlyHere.isEmpty ? "Elimina dalla Charmera" : "Elimina tutto per sempre", role: .destructive) {
                     store.delete(deletion.shots, from: .camera)
                 }
+            case .both:
+                let saved = deletion.shots.filter { shot in !deletion.onlyHere.contains { $0.id == shot.id } }
+                if !deletion.onlyHere.isEmpty, !saved.isEmpty {
+                    Button("Elimina solo i \(saved.count) già scaricati", role: .destructive) { store.delete(saved, from: .both) }
+                }
+                Button(deletion.onlyHere.isEmpty ? "Elimina da entrambi" : "Elimina tutti", role: .destructive) {
+                    store.delete(deletion.shots, from: .both)
+                }
             case .mac:
                 Button("Sposta nel Cestino", role: .destructive) { store.delete(deletion.shots, from: .mac) }
             }
@@ -83,6 +91,8 @@ struct ContentView: View {
             switch (deletion.place, deletion.onlyHere.count) {
             case (.camera, 0): Text("Le copie sul Mac restano. Dalla Charmera l'eliminazione è definitiva.")
             case (.camera, let count): Text("Non ancora sul Mac: \(count). Se li elimini, li perdi per sempre.")
+            case (.both, 0): Text("Dalla Charmera l'eliminazione è definitiva. Le copie sul Mac vanno nel Cestino, quelle in Foto restano.")
+            case (.both, let count): Text("Non ancora sul Mac: \(count). Questi li perdi per sempre. Le copie sul Mac degli altri vanno nel Cestino.")
             case (.mac, 0): Text("Puoi recuperarli dal Cestino. Le copie sulla Charmera e in Foto restano.")
             case (.mac, let count): Text("Non più sulla Charmera: \(count). Puoi recuperarli dal Cestino finché non lo svuoti. Le copie in Foto restano.")
             }
@@ -92,8 +102,11 @@ struct ContentView: View {
 
     private var deletionTitle: Text {
         guard let deletion = store.deletion else { return Text(verbatim: "") }
-        return deletion.place == .camera ? Text("Eliminare dalla Charmera? Scatti: \(deletion.shots.count)")
-            : Text("Spostare nel Cestino? Scatti: \(deletion.shots.count)")
+        switch deletion.place {
+        case .camera: return Text("Eliminare dalla Charmera? Scatti: \(deletion.shots.count)")
+        case .mac: return Text("Spostare nel Cestino? Scatti: \(deletion.shots.count)")
+        case .both: return Text("Eliminare dalla Charmera e dal Mac? Scatti: \(deletion.shots.count)")
+        }
     }
 
     private var subtitle: String {
@@ -225,6 +238,8 @@ struct DeleteButtons: View {
             .disabled(store.isImporting || !targets.contains { $0.camera != nil })
         Button("Sposta nel Cestino del Mac…") { store.askToDelete(targets, from: .mac) }
             .disabled(store.isImporting || !targets.contains { !$0.isNew })
+        Button("Elimina da entrambi…") { store.askToDelete(targets, from: .both) }
+            .disabled(store.isImporting || !targets.contains { $0.camera != nil } || !targets.contains { !$0.isNew })
         Divider()
         Button("Libera spazio sulla Charmera…") { store.askToDelete(store.cameraShotsAlreadySaved, from: .camera) }
             .disabled(store.isImporting || !store.shots.contains { $0.camera != nil && !$0.isNew })
