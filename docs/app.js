@@ -17,6 +17,35 @@ function remember() {
   try { localStorage.setItem("rullino", JSON.stringify(memory)); } catch { /* private browsing: just forget */ }
 }
 
+// MARK: Waiting for the files
+
+// Safari closes its picker at once, then copies the whole choice to the phone
+// and only at the end tells the page. If one file can't be copied, a folder
+// arrives empty or not at all. So this screen is up from the first tap.
+let ticking = null, awake = null;
+function startWaiting() {
+  const since = Date.now(), tick = () => {
+    const seconds = Math.floor((Date.now() - since) / 1000);
+    $("waiting-time").textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  };
+  stopWaiting();
+  tick();
+  ticking = setInterval(tick, 1000);
+  $("hint").hidden = true;
+  $("waiting").hidden = false;
+  awake = navigator.wakeLock?.request("screen").catch(() => null);
+}
+function stopWaiting() {
+  clearInterval(ticking);
+  $("waiting").hidden = true;
+  awake?.then(lock => lock?.release());
+  awake = null;
+}
+function nothingArrived() {
+  $("hint").hidden = false;
+  $("hint").scrollIntoView({ block: "center" });
+}
+
 // MARK: Reading
 
 /** { key, name, kind, file, date, lost, selected, thumb } sorted by date. */
@@ -31,7 +60,7 @@ const selected = () => visible().filter(s => s.selected);
 
 async function readShots(files) {
   const wanted = files.filter(f => /\.(jpe?g|avi)$/i.test(f.name) && !f.name.startsWith(".") && f.size > 0);
-  if (!wanted.length) { if (files.length) say(t("nothing")); return; }
+  if (!wanted.length) { if (files.length) say(t("nothing")); else nothingArrived(); return; }
   $("reading").hidden = false;
   const found = new Map();
   let unreadable = 0;
@@ -402,9 +431,11 @@ $("install").hidden = !/iPhone|iPad/.test(navigator.userAgent) || navigator.stan
 for (const id of ["folder", "files"]) {
   const input = $(id);
   // Emptied only now: until then the page may need its hold on the files.
-  input.onclick = () => { pickedAt = Date.now(); input.value = ""; };
-  input.onchange = () => readShots([...input.files]);
+  input.onclick = () => { pickedAt = Date.now(); input.value = ""; startWaiting(); };
+  input.onchange = () => { stopWaiting(); readShots([...input.files]); };
+  input.oncancel = () => { stopWaiting(); nothingArrived(); };
 }
+$("waiting-back").onclick = stopWaiting; // shots that arrive later are still shown
 $("back").onclick = () => {
   for (const s of shots) if (s.thumb) URL.revokeObjectURL(s.thumb);
   shots = [];

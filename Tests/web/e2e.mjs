@@ -82,8 +82,21 @@ const received = async (from = 1) => {
 try {
   await page.goto(url);
   await picture("1-inizio");
-  await page.setInputFiles("#folder", dcim);
+  // Something is always on screen while the phone copies, and when nothing arrives.
+  const tap = async button => (await Promise.all([page.waitForEvent("filechooser"), page.locator(button).click()]))[0];
+  await tap("#folder");
+  await page.waitForFunction(() => document.querySelector("#waiting-time").textContent === "0:01");
+  await picture("1b-attesa");
+  await page.locator("#folder").dispatchEvent("cancel");
+  assert.deepEqual([await page.locator("#waiting").isVisible(), await page.locator("#hint").isVisible()], [false, true]);
+  assert.ok(await page.locator("#hint").evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
+  await picture("1c-avviso");
+  await tap("#folder");
+  await tap("#waiting label"); // straight on to single files
+  await page.click("#waiting-back");
+  await (await tap("#folder")).setFiles(dcim);
   await page.waitForSelector(".shot");
+  assert.deepEqual([await page.locator("#waiting").isVisible(), await page.locator("#hint").isVisible()], [false, false]);
   assert.equal(await page.locator(".shot").count(), 7);
   assert.equal(await page.locator("#lost").isVisible(), false);
   await page.waitForFunction(() => document.querySelectorAll(".shot img[src]").length === 6);
