@@ -93,7 +93,9 @@ try {
   assert.ok(await page.locator("#hint").evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
   await picture("1c-avviso");
   await tap("#folder");
-  await tap("#waiting label"); // straight on to single files
+  await tap("#waiting-files"); // straight on to single files
+  assert.equal(await page.locator("#waiting-files").isVisible(), false);
+  await picture("1e-attesa-file");
   await page.click("#waiting-back");
   await (await tap("#folder")).setFiles(dcim);
   await page.waitForSelector(".shot");
@@ -149,6 +151,12 @@ try {
   assert.deepEqual(sound(mov), sound(video));
   if (shotsTo) ffmpeg("-i", mov, "-vf", "select=eq(n\\,45)", "-frames:v", "1", join(shotsTo, "frame.png"));
 
+  // Next time the page says where to start again, photos and videos apart.
+  assert.equal(await page.locator("#last").isVisible(), false);
+  await page.click("#back");
+  assert.match(await page.textContent("#last"), /foto PICT0004\.jpg, video MOVI0000\.avi/);
+  await picture("1f-ultimi");
+
   // The second time there is an estimate, for the folder only.
   await page.evaluate(() => { const m = JSON.parse(localStorage.rullino); if (!m.folderSeconds) throw Error("not timed"); m.folderSeconds = 2; localStorage.rullino = JSON.stringify(m); });
   await page.reload();
@@ -157,7 +165,7 @@ try {
   assert.match(await page.textContent("#waiting-estimate"), /Stima.* 0:02/);
   await picture("1d-stima");
   await page.waitForFunction(() => document.querySelector("#waiting-bar i").style.width === "95%" && document.querySelector("#waiting-estimate").textContent.startsWith("Più"));
-  await tap("#waiting label");
+  await tap("#waiting-files");
   assert.ok(await page.locator("#waiting-bar.unknown").isVisible());
 
   // Plugged in again: only the broken one is left, and the clock fix is remembered.

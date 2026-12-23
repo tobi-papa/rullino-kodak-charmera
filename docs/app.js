@@ -8,7 +8,7 @@ const SHEET_LIMIT = 36;
 
 // MARK: Memory across visits
 
-const memory = Object.assign({ done: [], dates: {}, offset: 0, folderSeconds: 0 }, (() => {
+const memory = Object.assign({ done: [], dates: {}, offset: 0, folderSeconds: 0, last: {} }, (() => {
   try { return JSON.parse(localStorage.getItem("rullino")) ?? {}; } catch { return {}; }
 })());
 const done = new Set(memory.done);
@@ -27,7 +27,8 @@ function remember() {
 // the time it took last time is a fair guess; otherwise the bar just moves.
 const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 let ticking = null, awake = null;
-function startWaiting(usual) {
+function startWaiting(folder) {
+  const usual = folder ? memory.folderSeconds : 0;
   const tick = () => {
     const seconds = Math.floor((Date.now() - pickedAt) / 1000);
     $("waiting-time").textContent = clock(seconds);
@@ -38,6 +39,8 @@ function startWaiting(usual) {
   $("waiting-bar").classList.toggle("unknown", !usual);
   $("waiting-bar").firstChild.style.width = "";
   $("waiting-estimate").textContent = "";
+  $("waiting-text").textContent = t(folder ? "waitingText" : "waitingFiles");
+  $("waiting-files").hidden = !folder;
   stopWaiting();
   tick();
   ticking = setInterval(tick, 1000);
@@ -54,6 +57,22 @@ function stopWaiting() {
 function nothingArrived() {
   $("hint").hidden = false;
   $("hint").scrollIntoView({ block: "center" });
+}
+
+// MARK: Where to start again
+
+/** Photos and videos are numbered separately, so each has its own last one. */
+function noteLast(saved) {
+  for (const { kind, name, date, lost } of saved) {
+    const time = lost ? null : +date, before = memory.last[kind];
+    if (!before?.date || !time || time >= before.date) memory.last[kind] = { name, date: time };
+  }
+}
+function showLast() {
+  const { photo, video } = memory.last;
+  const list = [photo && t("lastPhoto", photo), video && t("lastVideo", video)].filter(Boolean).join(", ");
+  $("last").hidden = !list;
+  $("last").textContent = t("last", { list });
 }
 
 // MARK: Reading
@@ -364,6 +383,7 @@ async function save() {
       $("saving-text").textContent = parts.length > 1 ? t("readyPart", { part: part + 1, parts: parts.length }) : t("readyText");
       if (!await offer(uniqueNames(files), signal)) return;
       for (const shot of ready) { done.add(shot.key); shot.selected = false; }
+      noteLast(ready);
       handed += ready.length;
       remember();
     }
@@ -442,7 +462,7 @@ $("install").hidden = !/iPhone|iPad/.test(navigator.userAgent) || navigator.stan
 for (const id of ["folder", "files"]) {
   const input = $(id);
   // Emptied only now: until then the page may need its hold on the files.
-  input.onclick = () => { pickedAt = Date.now(); input.value = ""; startWaiting(id === "folder" ? memory.folderSeconds : 0); };
+  input.onclick = () => { pickedAt = Date.now(); input.value = ""; startWaiting(id === "folder"); };
   input.onchange = () => {
     stopWaiting();
     if (id === "folder" && input.files.length) { memory.folderSeconds = Math.max(1, Math.round((Date.now() - pickedAt) / 1000)); remember(); }
@@ -454,6 +474,7 @@ $("waiting-back").onclick = stopWaiting; // shots that arrive later are still sh
 $("back").onclick = () => {
   for (const s of shots) if (s.thumb) URL.revokeObjectURL(s.thumb);
   shots = [];
+  showLast();
   $("roll").hidden = true;
   $("start").hidden = false;
 };
@@ -484,5 +505,6 @@ $("contact-share").onclick = async () => {
   }
 };
 
+showLast();
 navigator.storage?.persist?.().catch(() => {});
 navigator.serviceWorker?.register("sw.js").catch(() => {});

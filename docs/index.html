@@ -25,8 +25,10 @@
     <li data-t="step3"></li>
   </ol>
   <p class="banner" id="hint" role="alert" data-t="hint" hidden></p>
-  <label class="button primary"><span data-t="pickFolder"></span><input id="folder" type="file" webkitdirectory multiple></label>
-  <label class="button"><span data-t="pickFiles"></span><input id="files" type="file" multiple></label>
+  <p class="banner" id="last" hidden></p>
+  <label class="button primary"><span data-t="pickFiles"></span><input id="files" type="file" multiple></label>
+  <label class="button"><span data-t="pickFolder"></span><input id="folder" type="file" webkitdirectory multiple></label>
+  <p class="note" data-t="folderNote"></p>
   <p class="note" id="install" data-t="install" hidden></p>
   <p class="note" data-t="privacy"></p>
 </main>
@@ -57,8 +59,8 @@
     <p id="waiting-time" class="time"></p>
     <div id="waiting-bar"><i></i></div>
     <p id="waiting-estimate"></p>
-    <p data-t="waitingText"></p>
-    <label class="button primary" for="files" data-t="pickFiles"></label>
+    <p id="waiting-text"></p>
+    <label id="waiting-files" class="button primary" for="files" data-t="pickFiles"></label>
     <button id="waiting-back" data-t="back"></button>
   </div>
 </div>

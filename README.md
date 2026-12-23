@@ -20,7 +20,7 @@ A web page that works like an app: no App Store, no developer account.
 
 1. Open [the page](https://rullino.tobiaspaparelli.eu/) in Safari, tap **Share**, then **Add to Home Screen**. After the first time it also opens offline.
 2. Connect the Charmera with a USB-C cable and turn it on. iPhones with Lightning need a USB adapter.
-3. Tap **Choose the Charmera**, find it under Locations, and open its `DCIM` folder. The iPhone copies the whole folder first, which can take minutes: with many shots, **Choose single files** is quicker.
+3. Tap **Choose shots**, find the Charmera under Locations, open its `DCIM` folder and select the new ones; Rullino reminds you of the last you saved. **The whole folder** also works, but the iPhone copies every shot each time, which can take many minutes.
 4. Tap **Save to Photos**, then **Save** in the share menu.
 
 It sorts by day, marks what you already saved, fixes dates, converts videos and makes contact sheets, all on the phone: nothing is uploaded. Unlike the Mac app, a web page can't notice the camera by itself, choose an album, or delete from the camera (use the Files app for that).
@@ -73,7 +73,7 @@ Rullino per iPhone è una pagina web che funziona come un'app: niente App Store,
 
 1. Apri [la pagina](https://rullino.tobiaspaparelli.eu/) in Safari, premi **Condividi**, poi **Aggiungi alla schermata Home**. Dopo la prima volta si apre anche senza rete.
 2. Collega la Charmera con un cavo USB-C e accendila. Gli iPhone con Lightning richiedono un adattatore USB.
-3. Premi **Scegli la Charmera**, trovala tra le Posizioni e apri la cartella `DCIM`. L'iPhone copia prima tutta la cartella e può metterci alcuni minuti: con molti scatti fai prima con **Scegli i singoli file**.
+3. Premi **Scegli gli scatti**, trova la Charmera tra le Posizioni, apri la cartella `DCIM` e seleziona quelli nuovi; Rullino ti ricorda gli ultimi che hai salvato. Puoi anche scegliere **Tutta la cartella**, ma l'iPhone ricopia ogni volta tutti gli scatti e può metterci parecchi minuti.
 4. Premi **Salva in Foto**, poi **Salva** nel menu di condivisione.
 
 Tutto avviene sul telefono. La pagina non può eliminare gli scatti dalla Charmera: per quello usa l'app File.
