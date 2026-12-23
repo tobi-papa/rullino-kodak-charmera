@@ -86,6 +86,7 @@ try {
   const tap = async button => (await Promise.all([page.waitForEvent("filechooser"), page.locator(button).click()]))[0];
   await tap("#folder");
   await page.waitForFunction(() => document.querySelector("#waiting-time").textContent === "0:01");
+  assert.ok(await page.locator("#waiting-bar.unknown").isVisible()); // first time: no idea how long
   await picture("1b-attesa");
   await page.locator("#folder").dispatchEvent("cancel");
   assert.deepEqual([await page.locator("#waiting").isVisible(), await page.locator("#hint").isVisible()], [false, true]);
@@ -147,6 +148,17 @@ try {
   const sound = file => execFileSync("ffmpeg", ["-v", "error", "-i", file, "-map", "0:a", "-f", "s16le", "-"]);
   assert.deepEqual(sound(mov), sound(video));
   if (shotsTo) ffmpeg("-i", mov, "-vf", "select=eq(n\\,45)", "-frames:v", "1", join(shotsTo, "frame.png"));
+
+  // The second time there is an estimate, for the folder only.
+  await page.evaluate(() => { const m = JSON.parse(localStorage.rullino); if (!m.folderSeconds) throw Error("not timed"); m.folderSeconds = 2; localStorage.rullino = JSON.stringify(m); });
+  await page.reload();
+  await tap("#folder");
+  await page.waitForFunction(() => document.querySelector("#waiting-bar i").style.width === "50%");
+  assert.match(await page.textContent("#waiting-estimate"), /Stima.* 0:02/);
+  await picture("1d-stima");
+  await page.waitForFunction(() => document.querySelector("#waiting-bar i").style.width === "95%" && document.querySelector("#waiting-estimate").textContent.startsWith("Più"));
+  await tap("#waiting label");
+  assert.ok(await page.locator("#waiting-bar.unknown").isVisible());
 
   // Plugged in again: only the broken one is left, and the clock fix is remembered.
   await page.reload();

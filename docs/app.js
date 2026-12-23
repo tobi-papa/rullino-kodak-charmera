@@ -8,7 +8,7 @@ const SHEET_LIMIT = 36;
 
 // MARK: Memory across visits
 
-const memory = Object.assign({ done: [], dates: {}, offset: 0 }, (() => {
+const memory = Object.assign({ done: [], dates: {}, offset: 0, folderSeconds: 0 }, (() => {
   try { return JSON.parse(localStorage.getItem("rullino")) ?? {}; } catch { return {}; }
 })());
 const done = new Set(memory.done);
@@ -22,12 +22,22 @@ function remember() {
 // Safari closes its picker at once, then copies the whole choice to the phone
 // and only at the end tells the page. If one file can't be copied, a folder
 // arrives empty or not at all. So this screen is up from the first tap.
+//
+// Safari doesn't say how far the copy is. A folder is always copied whole, so
+// the time it took last time is a fair guess; otherwise the bar just moves.
+const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 let ticking = null, awake = null;
-function startWaiting() {
-  const since = Date.now(), tick = () => {
-    const seconds = Math.floor((Date.now() - since) / 1000);
-    $("waiting-time").textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+function startWaiting(usual) {
+  const tick = () => {
+    const seconds = Math.floor((Date.now() - pickedAt) / 1000);
+    $("waiting-time").textContent = clock(seconds);
+    if (!usual) return;
+    $("waiting-bar").firstChild.style.width = `${Math.min(95, seconds / usual * 100)}%`;
+    $("waiting-estimate").textContent = t(seconds > usual ? "waitingLonger" : "waitingUsual", { time: clock(usual) });
   };
+  $("waiting-bar").classList.toggle("unknown", !usual);
+  $("waiting-bar").firstChild.style.width = "";
+  $("waiting-estimate").textContent = "";
   stopWaiting();
   tick();
   ticking = setInterval(tick, 1000);
@@ -66,6 +76,7 @@ async function readShots(files) {
   let unreadable = 0;
   for (const [i, file] of wanted.entries()) {
     $("reading-text").textContent = t("reading", { i: i + 1, n: wanted.length });
+    $("reading-bar").value = i / wanted.length;
     try {
       const head = new Uint8Array(await file.slice(0, HEAD_LENGTH).arrayBuffer());
       const kind = /avi$/i.test(file.name) ? "video" : "photo", key = await shotKey(head, file.size);
@@ -431,8 +442,12 @@ $("install").hidden = !/iPhone|iPad/.test(navigator.userAgent) || navigator.stan
 for (const id of ["folder", "files"]) {
   const input = $(id);
   // Emptied only now: until then the page may need its hold on the files.
-  input.onclick = () => { pickedAt = Date.now(); input.value = ""; startWaiting(); };
-  input.onchange = () => { stopWaiting(); readShots([...input.files]); };
+  input.onclick = () => { pickedAt = Date.now(); input.value = ""; startWaiting(id === "folder" ? memory.folderSeconds : 0); };
+  input.onchange = () => {
+    stopWaiting();
+    if (id === "folder" && input.files.length) { memory.folderSeconds = Math.max(1, Math.round((Date.now() - pickedAt) / 1000)); remember(); }
+    readShots([...input.files]);
+  };
   input.oncancel = () => { stopWaiting(); nothingArrived(); };
 }
 $("waiting-back").onclick = stopWaiting; // shots that arrive later are still shown

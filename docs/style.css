@@ -57,6 +57,13 @@ footer button { min-height: 50px; }
 #waiting > div { max-width: 480px; padding: 24px; display: grid; gap: 12px; text-align: center; }
 #waiting p { margin: 0; color: var(--dim); }
 #waiting .time { color: var(--amber); font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#waiting-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+#waiting-bar i { display: block; width: 0; height: 100%; border-radius: 4px; background: var(--amber); transition: width 1s linear; }
+#waiting-bar.unknown i { width: 35%; animation: slide 1.6s ease-in-out infinite alternate; }
+@keyframes slide { to { transform: translateX(186%); } }
+@media (prefers-reduced-motion: reduce) { #waiting-bar.unknown i { width: 100%; animation-name: pulse; } }
+@keyframes pulse { to { opacity: .3; } }
+#reading > div { width: min(340px, 80vw); }
 #hint { margin: 0 0 14px; }
 dialog { width: min(440px, calc(100vw - 28px)); max-height: 90dvh; overflow: auto; border: 0; border-radius: 18px; padding: 20px; background: var(--panel); color: var(--text); }
 dialog::backdrop { background: #000b; }

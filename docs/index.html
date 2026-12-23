@@ -49,12 +49,14 @@
   </footer>
 </main>
 
-<div id="reading" class="cover" role="status" hidden><p id="reading-text"></p></div>
+<div id="reading" class="cover" role="status" hidden><div><p id="reading-text"></p><progress id="reading-bar" max="1" value="0"></progress></div></div>
 
 <div id="waiting" class="cover" hidden>
   <div>
     <h2 data-t="waiting"></h2>
     <p id="waiting-time" class="time"></p>
+    <div id="waiting-bar"><i></i></div>
+    <p id="waiting-estimate"></p>
     <p data-t="waitingText"></p>
     <label class="button primary" for="files" data-t="pickFiles"></label>
     <button id="waiting-back" data-t="back"></button>
