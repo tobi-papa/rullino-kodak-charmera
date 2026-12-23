@@ -4,7 +4,7 @@ A Mac app that shows, sorts and imports the photos and videos of the Kodak Charm
 
 **[Download Rullino for Mac](https://github.com/tobi-papa/rullino-kodak-charmera/releases/latest/download/Rullino-for-Kodak-Charmera.dmg)** · macOS 14 or later, Apple silicon and Intel · [Italiano](#italiano)
 
-**[Open Rullino on iPhone](https://tobi-papa.github.io/rullino-kodak-charmera/)** · iOS 18.4 or later, no App Store
+**[Open Rullino on iPhone](https://rullino.tobiaspaparelli.eu/)** · iOS 18.4 or later, no App Store
 
 ## Install
 
@@ -18,7 +18,7 @@ If you'd rather not trust a download, [build it yourself](#build).
 
 A web page that works like an app: no App Store, no developer account.
 
-1. Open [the page](https://tobi-papa.github.io/rullino-kodak-charmera/) in Safari, tap **Share**, then **Add to Home Screen**. After the first time it also opens offline.
+1. Open [the page](https://rullino.tobiaspaparelli.eu/) in Safari, tap **Share**, then **Add to Home Screen**. After the first time it also opens offline.
 2. Connect the Charmera with a USB-C cable and turn it on. iPhones with Lightning need a USB adapter.
 3. Tap **Choose the Charmera**, find it under Locations, and open its `DCIM` folder.
 4. Tap **Save to Photos**, then **Save** in the share menu.
@@ -71,7 +71,7 @@ Rullino mostra, ordina e importa foto e video della Kodak Charmera. L'app è in 
 
 Rullino per iPhone è una pagina web che funziona come un'app: niente App Store, niente account sviluppatore. Serve iOS 18.4 o successivo.
 
-1. Apri [la pagina](https://tobi-papa.github.io/rullino-kodak-charmera/) in Safari, premi **Condividi**, poi **Aggiungi alla schermata Home**. Dopo la prima volta si apre anche senza rete.
+1. Apri [la pagina](https://rullino.tobiaspaparelli.eu/) in Safari, premi **Condividi**, poi **Aggiungi alla schermata Home**. Dopo la prima volta si apre anche senza rete.
 2. Collega la Charmera con un cavo USB-C e accendila. Gli iPhone con Lightning richiedono un adattatore USB.
 3. Premi **Scegli la Charmera**, trovala tra le Posizioni e apri la cartella `DCIM`.
 4. Premi **Salva in Foto**, poi **Salva** nel menu di condivisione.
