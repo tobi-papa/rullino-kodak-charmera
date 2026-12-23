@@ -4,6 +4,8 @@ A Mac app that shows, sorts and imports the photos and videos of the Kodak Charm
 
 **[Download Rullino for Mac](https://github.com/tobi-papa/rullino-kodak-charmera/releases/latest/download/Rullino-for-Kodak-Charmera.dmg)** · macOS 14 or later, Apple silicon and Intel · [Italiano](#italiano)
 
+**[Open Rullino on iPhone](https://tobi-papa.github.io/rullino-kodak-charmera/)** · iOS 18.4 or later, no App Store
+
 ## Install
 
 1. Open `Rullino-for-Kodak-Charmera.dmg` and drag Rullino to Applications.
@@ -12,7 +14,18 @@ A Mac app that shows, sorts and imports the photos and videos of the Kodak Charm
 
 If you'd rather not trust a download, [build it yourself](#build).
 
-## What it does
+## On iPhone
+
+A web page that works like an app: no App Store, no developer account.
+
+1. Open [the page](https://tobi-papa.github.io/rullino-kodak-charmera/) in Safari, tap **Share**, then **Add to Home Screen**. After the first time it also opens offline.
+2. Connect the Charmera with a USB-C cable and turn it on. iPhones with Lightning need a USB adapter.
+3. Tap **Choose the Charmera**, find it under Locations, and open its `DCIM` folder.
+4. Tap **Save to Photos**, then **Save** in the share menu.
+
+It sorts by day, marks what you already saved, fixes dates, converts videos and makes contact sheets, all on the phone: nothing is uploaded. Unlike the Mac app, a web page can't notice the camera by itself, choose an album, or delete from the camera (use the Files app for that).
+
+## What the Mac app does
 
 - Opens when you plug in the Charmera.
 - Shows every shot by day, marking what is new and what you already have.
@@ -37,6 +50,11 @@ Needs Xcode.
     ./build.sh dmg        # build dist/Rullino-for-Kodak-Charmera.dmg
     swift test
 
+The iPhone page is in `docs`, plain JavaScript with nothing to build or install. GitHub Pages serves that folder.
+
+    node --test Tests/web/core.test.mjs
+    node Tests/web/e2e.mjs    # needs Playwright and FFmpeg
+
 `Sources/RullinoCore` reads, repairs, converts and imports, with no Mac-only code. `Sources/Rullino` is the app.
 
 To uninstall, turn off "Open Rullino when I connect the Charmera" in Settings, then delete the app.
@@ -48,6 +66,19 @@ Rullino mostra, ordina e importa foto e video della Kodak Charmera. L'app è in 
 1. [Scarica Rullino](https://github.com/tobi-papa/rullino-kodak-charmera/releases/latest/download/Rullino-for-Kodak-Charmera.dmg), apri il file e trascina Rullino in Applicazioni.
 2. Apri Rullino. macOS dirà che non può verificare l'app, perché non è autenticata da Apple (serve un account sviluppatore a pagamento). Chiudi il messaggio.
 3. Vai in **Impostazioni di Sistema › Privacy e sicurezza**, scorri in basso e premi **Apri comunque**. Serve una sola volta per versione.
+
+### Su iPhone
+
+Rullino per iPhone è una pagina web che funziona come un'app: niente App Store, niente account sviluppatore. Serve iOS 18.4 o successivo.
+
+1. Apri [la pagina](https://tobi-papa.github.io/rullino-kodak-charmera/) in Safari, premi **Condividi**, poi **Aggiungi alla schermata Home**. Dopo la prima volta si apre anche senza rete.
+2. Collega la Charmera con un cavo USB-C e accendila. Gli iPhone con Lightning richiedono un adattatore USB.
+3. Premi **Scegli la Charmera**, trovala tra le Posizioni e apri la cartella `DCIM`.
+4. Premi **Salva in Foto**, poi **Salva** nel menu di condivisione.
+
+Tutto avviene sul telefono. La pagina non può eliminare gli scatti dalla Charmera: per quello usa l'app File.
+
+### Eliminare gli scatti (Mac)
 
 L'importazione non modifica la Charmera. Puoi eliminare gli scatti dalla camera (definitivo) o dal Mac (vanno nel Cestino): l'app chiede sempre conferma e avvisa se qualcosa non è ancora salvato.
 

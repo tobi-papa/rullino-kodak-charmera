@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Nothing can be sent anywhere: the page may only load its own files. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; form-action 'none'; base-uri 'none'">
+<title>Rullino</title>
+<meta name="description" content="Foto e video della Kodak Charmera sull'iPhone, con le date giuste.">
+<meta name="theme-color" content="#141211">
+<meta name="apple-mobile-web-app-title" content="Rullino">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="start">
+  <img class="logo" src="icon-192.png" alt="" width="84" height="84">
+  <h1 data-t="title"></h1>
+  <p class="lead" data-t="lead"></p>
+  <ol>
+    <li data-t="step1"></li>
+    <li data-t="step2"></li>
+    <li data-t="step3"></li>
+  </ol>
+  <label class="button primary"><span data-t="pickFolder"></span><input id="folder" type="file" webkitdirectory multiple></label>
+  <label class="button"><span data-t="pickFiles"></span><input id="files" type="file" multiple></label>
+  <p class="note" id="install" data-t="install" hidden></p>
+  <p class="note" data-t="privacy"></p>
+</main>
+
+<main id="roll" hidden>
+  <header>
+    <button id="back" data-t="back"></button>
+    <div class="tabs" role="group">
+      <button id="show-new" aria-pressed="true"></button>
+      <button id="show-all" aria-pressed="false"></button>
+    </div>
+    <button id="toggle-all"></button>
+  </header>
+  <div id="lost" class="banner" hidden><p data-t="lost"></p><button id="fix-lost" data-t="fixDates"></button></div>
+  <div id="clock" class="banner" hidden><p data-t="clockOn"></p><button id="clear-clock" data-t="clockOff"></button></div>
+  <div id="grid"></div>
+  <footer>
+    <button id="sheet" data-t="sheet"></button>
+    <button id="save" class="primary"></button>
+  </footer>
+</main>
+
+<div id="reading" class="cover" role="status" hidden><p id="reading-text"></p></div>
+
+<dialog id="viewer">
+  <img id="viewer-image" alt="">
+  <p id="viewer-date"></p>
+  <p id="viewer-note" class="note"></p>
+  <div class="row"><button id="viewer-fix" data-t="fixDate"></button><button data-close data-t="close"></button></div>
+</dialog>
+
+<dialog id="dates">
+  <h2 data-t="fixDates"></h2>
+  <p id="dates-text"></p>
+  <input id="dates-value" type="datetime-local" step="1" required>
+  <label class="check"><input id="dates-others" type="checkbox" checked><span data-t="shiftOthers"></span></label>
+  <label class="check"><input id="dates-future" type="checkbox"><span data-t="shiftFuture"></span></label>
+  <div class="row"><button data-close data-t="cancel"></button><button id="dates-ok" class="primary" data-t="fix"></button></div>
+</dialog>
+
+<dialog id="saving">
+  <h2 id="saving-title"></h2>
+  <progress id="saving-bar" max="1"></progress>
+  <p id="saving-text"></p>
+  <div class="row"><button id="saving-stop" data-t="cancel"></button><button id="saving-share" class="primary" hidden></button></div>
+</dialog>
+
+<dialog id="contact">
+  <img id="contact-image" alt="">
+  <div class="row"><button data-close data-t="close"></button><button id="contact-share" class="primary" data-t="share"></button></div>
+</dialog>
+
+<dialog id="message">
+  <p id="message-text"></p>
+  <div class="row"><button data-close class="primary">OK</button></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
